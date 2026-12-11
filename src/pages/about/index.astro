@@ -4,6 +4,7 @@ import PageLayout from '@/layouts/CommonPage.astro'
 import MediaSection, { type MediaItem } from '@/components/about/MediaSection.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
+import anoHarewataruSora from '@/assets/contents/galagmes/ano-harewataru-sora.jpg'
 import bydTheSky from '@/assets/contents/galagmes/byd-the-sky.webp'
 import euphoria from '@/assets/contents/galagmes/euphoria.webp'
 import isTheIslandUtopia from '@/assets/contents/galagmes/is-the-island-utopia.webp'
@@ -14,6 +15,7 @@ import otomeDomain from '@/assets/contents/galagmes/otome-domain.webp'
 import summerPockets from '@/assets/contents/galagmes/summer-pcokets.webp'
 import witchOnTheHolyNight from '@/assets/contents/galagmes/witch-on-the-holy-night.webp'
 import wonderfulDays from '@/assets/contents/galagmes/wonderful-days.jpg'
+import hikarinagiIcon from '@/assets/icons/hikarinagi.png'
 
 const headings = [
   { depth: 2, slug: 'tools', text: 'What am I using' },
@@ -33,7 +35,8 @@ const galgameMedia: MediaItem[] = [
   { title: '少女领域', cover: otomeDomain, href: '' },
   { title: 'Making*Lovers', cover: makingLovers, href: '' },
   { title: '住在拔作岛上的贫乳应该如何是好？', cover: isTheIslandUtopia, href: '' },
-  { title: 'euphoria', cover: euphoria, href: '' }
+  { title: 'euphoria', cover: euphoria, href: '' },
+  { title: '冲破万里晴空之上', cover: anoHarewataruSora, href: '' }
 ]
 
 const animeMedia: MediaItem[] = [
@@ -202,6 +205,16 @@ const musicMedia: MediaItem[] = [
         icon: 'zhihu',
         color: '#2ca5e0',
         link: 'https://www.zhihu.com/people/lunarain079'
+      },
+      {
+        platform: 'Bangumi',
+        customIcon: import('@/assets/icons/bangumi.svg?raw'),
+        link: 'https://bangumi.tv/user/lunarain_079'
+      },
+      {
+        platform: 'Hikarinagi',
+        customIcon: hikarinagiIcon,
+        link: 'https://www.hikarinagi.org/space/41323'
       }
     ]}
   />

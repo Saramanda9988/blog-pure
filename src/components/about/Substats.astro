@@ -1,15 +1,23 @@
 ---
+import { type ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
 import { socialLinks, type IconsType } from 'astro-pure/types'
-import { Icon } from 'astro-pure/user'
+import { Icon, Svg } from 'astro-pure/user'
 
 interface SubstatsItem {
   platform: string
-  icon: (typeof socialLinks)[number]
+  icon?: (typeof socialLinks)[number]
+  customIcon?: Promise<typeof import('*.svg?raw')> | ImageMetadata
   color?: string
   link?: string
   text?: string
   api?: string
   count?: number
+}
+
+function isImageMetadata(obj: unknown): obj is ImageMetadata {
+  return typeof obj === 'object' && obj !== null && 'src' in obj
 }
 
 type Props = {
@@ -37,9 +45,9 @@ async function fetchCount(item: SubstatsItem) {
 await Promise.all(stats.filter(({ api }) => api).map(fetchCount))
 ---
 
-<div class='grid grid-cols-1 gap-3 rounded-xl border p-2 sm:grid-cols-2 sm:p-3'>
+<div class='not-prose grid grid-cols-1 gap-3 rounded-xl border p-2 sm:grid-cols-2 sm:p-3'>
   {
-    stats.map(({ link, platform, icon, color, count, text, api }) => (
+    stats.map(({ link, platform, icon, customIcon, color, count, text, api }) => (
       <a
         class='group text-muted-foreground no-underline'
         href={link}
@@ -47,7 +55,21 @@ await Promise.all(stats.filter(({ api }) => api).map(fetchCount))
         rel='noopener noreferrer'
       >
         <div class='flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 transition-all hover:border-border hover:bg-muted'>
-          {icon && <Icon name={icon as IconsType} color={color} />}
+          {icon ? (
+            <Icon name={icon as IconsType} color={color} />
+          ) : customIcon ? (
+            isImageMetadata(customIcon) ? (
+              <Image
+                src={customIcon}
+                alt={platform}
+                width={48}
+                height={48}
+                class='!m-0 size-6 shrink-0 rounded object-cover'
+              />
+            ) : (
+              <Svg src={customIcon} class='size-6 shrink-0' />
+            )
+          ) : null}
           <div class='flex-1 text-foreground transition-colors group-hover:text-primary'>
             {platform}
           </div>
