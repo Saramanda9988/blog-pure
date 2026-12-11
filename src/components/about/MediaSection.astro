@@ -1,0 +1,199 @@
+---
+import type { ImageMetadata } from 'astro'
+import { Image } from 'astro:assets'
+
+import { cn } from 'astro-pure/utils'
+
+export interface MediaItem {
+  title: string
+  cover: ImageMetadata | string
+  href?: string
+}
+
+interface Props {
+  class?: string
+  title: string
+  items: MediaItem[]
+  /** Fixed track height in pixels (default: 140) */
+  height?: number
+  /** Full loop duration in seconds (defaults to scaling with item count) */
+  duration?: number
+  /** Scroll left-to-right instead of right-to-left */
+  reverse?: boolean
+  /** Gap between cards in pixels (default: 12) */
+  gap?: number
+}
+
+const {
+  class: className,
+  title,
+  items,
+  height = 140,
+  duration = Math.max(40, items.length * 7),
+  reverse = false,
+  gap = 12,
+  ...props
+} = Astro.props
+
+function isImageMetadata(cover: MediaItem['cover']): cover is ImageMetadata {
+  return typeof cover === 'object' && cover !== null && 'src' in cover
+}
+
+function isExternalHref(href?: string): boolean {
+  return Boolean(href && /^https?:\/\//i.test(href))
+}
+
+const groups = [false, true]
+---
+
+{
+  items.length > 0 && (
+    <div
+      class={cn('not-prose flex flex-col rounded-xl border py-3 px-3 gap-y-3 sm:gap-y-4', className)}
+      {...props}
+    >
+      <div class='m-0 px-2 text-lg font-medium'>{title}</div>
+
+      <div
+        class='media-marquee-viewport relative overflow-hidden'
+        style={{
+          '--marquee-height': `${height}px`,
+          '--marquee-duration': `${duration}s`,
+          '--marquee-gap': `${gap}px`
+        }}
+      >
+        <div class={cn('media-marquee-track flex w-max', reverse && 'is-reverse')}>
+          {groups.map((isDuplicate) => (
+            <div
+              class='media-marquee-group flex shrink-0 items-center'
+              aria-hidden={isDuplicate ? 'true' : undefined}
+            >
+              {items.map((item) => {
+                const hasHref = Boolean(item.href?.trim())
+                const external = isExternalHref(item.href)
+                const localCover = isImageMetadata(item.cover) ? item.cover : null
+                const cardStyle = localCover
+                  ? {
+                      height: 'var(--marquee-height)',
+                      aspectRatio: `${localCover.width} / ${localCover.height}`
+                    }
+                  : { height: 'var(--marquee-height)' }
+
+                const cardClass = cn(
+                  'group/card relative block shrink-0 overflow-hidden rounded-lg border border-border/60 bg-card no-underline transition-colors duration-300',
+                  hasHref && 'cursor-pointer hover:border-foreground/30'
+                )
+
+                const content = localCover ? (
+                  <Image
+                    src={localCover}
+                    alt={isDuplicate ? '' : item.title}
+                    height={Math.round(height * 2)}
+                    loading='eager'
+                    decoding='async'
+                    class='media-marquee-img block !h-full !w-full !max-w-none object-cover transition-transform duration-500 ease-out group-hover/card:scale-105'
+                  />
+                ) : (
+                  <img
+                    src={item.cover as string}
+                    alt={isDuplicate ? '' : item.title}
+                    loading='eager'
+                    decoding='async'
+                    class='media-marquee-img block h-full w-auto max-w-none object-cover transition-transform duration-500 ease-out group-hover/card:scale-105'
+                  />
+                )
+
+                return hasHref ? (
+                  <a
+                    href={item.href}
+                    title={item.title}
+                    aria-label={item.title}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                    tabindex={isDuplicate ? -1 : undefined}
+                    class={cardClass}
+                    style={cardStyle}
+                  >
+                    {content}
+                  </a>
+                ) : (
+                  <div title={item.title} class={cardClass} style={cardStyle}>
+                    {content}
+                  </div>
+                )
+              })}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .media-marquee-viewport {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 1.5rem,
+      #000 calc(100% - 1.5rem),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 1.5rem,
+      #000 calc(100% - 1.5rem),
+      transparent 100%
+    );
+  }
+
+  .media-marquee-track {
+    animation: media-marquee-scroll var(--marquee-duration, 36s) linear infinite;
+    will-change: transform;
+  }
+
+  .media-marquee-track.is-reverse {
+    animation-direction: reverse;
+  }
+
+  .media-marquee-group {
+    gap: var(--marquee-gap, 12px);
+    padding-right: var(--marquee-gap, 12px);
+  }
+
+  .media-marquee-viewport:hover .media-marquee-track,
+  .media-marquee-viewport:focus-within .media-marquee-track {
+    animation-play-state: paused;
+  }
+
+  .media-marquee-img {
+    margin: 0;
+    border-radius: 0;
+  }
+
+  @keyframes media-marquee-scroll {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .media-marquee-viewport {
+      overflow-x: auto;
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+
+    .media-marquee-track {
+      animation: none;
+    }
+
+    .media-marquee-group[aria-hidden='true'] {
+      display: none;
+    }
+  }
+</style>

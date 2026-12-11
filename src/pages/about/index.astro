@@ -1,14 +1,47 @@
 ---
 import { Button, Spoiler } from 'astro-pure/user'
 import PageLayout from '@/layouts/CommonPage.astro'
+import MediaSection, { type MediaItem } from '@/components/about/MediaSection.astro'
 import Substats from '@/components/about/Substats.astro'
 import ToolSection from '@/components/about/ToolSection.astro'
+import bydTheSky from '@/assets/contents/galagmes/byd-the-sky.webp'
+import euphoria from '@/assets/contents/galagmes/euphoria.webp'
+import isTheIslandUtopia from '@/assets/contents/galagmes/is-the-island-utopia.webp'
+import jinyueshaonv from '@/assets/contents/galagmes/jinyueshaonv.webp'
+import makingLovers from '@/assets/contents/galagmes/making-lovers.jpg'
+import nihetahetadelianai from '@/assets/contents/galagmes/nihetahetadelianai.webp'
+import otomeDomain from '@/assets/contents/galagmes/otome-domain.webp'
+import summerPockets from '@/assets/contents/galagmes/summer-pcokets.webp'
+import witchOnTheHolyNight from '@/assets/contents/galagmes/witch-on-the-holy-night.webp'
+import wonderfulDays from '@/assets/contents/galagmes/wonderful-days.jpg'
 
 const headings = [
   { depth: 2, slug: 'tools', text: 'What am I using' },
+  { depth: 2, slug: 'media', text: 'Watching / Playing / Listening' },
   { depth: 2, slug: 'social-networks', text: 'Social Networks' },
   // { depth: 2, slug: 'gossips', text: 'Gossips' },
   { depth: 2, slug: 'about-blog', text: 'About Blog' }
+]
+
+const galgameMedia: MediaItem[] = [
+  { title: '苍之彼方的四重奏', cover: bydTheSky, href: '' },
+  { title: 'Summer Pockets', cover: summerPockets, href: '' },
+  { title: '魔法使之夜', cover: witchOnTheHolyNight, href: '' },
+  { title: '美好的每一天 ～不连续存在～', cover: wonderfulDays, href: '' },
+  { title: '你和她和她的恋爱。', cover: nihetahetadelianai, href: '' },
+  { title: '近月少女的礼仪', cover: jinyueshaonv, href: '' },
+  { title: '少女领域', cover: otomeDomain, href: '' },
+  { title: 'Making*Lovers', cover: makingLovers, href: '' },
+  { title: '住在拔作岛上的贫乳应该如何是好？', cover: isTheIslandUtopia, href: '' },
+  { title: 'euphoria', cover: euphoria, href: '' }
+]
+
+const animeMedia: MediaItem[] = [
+  // { title: '作品名', cover: 'https://example.com/cover.jpg', href: 'https://bgm.tv/subject/...' }
+]
+
+const musicMedia: MediaItem[] = [
+  // { title: '专辑 / 曲目名', cover: 'https://example.com/album.jpg', href: '' }
 ]
 ---
 
@@ -35,7 +68,7 @@ const headings = [
 
   {/* tools */}
   <h2 id='tools'>What am I using</h2>
-  <ToolSection
+  <!-- <ToolSection
     class='mb-5'
     title='Productivity'
     tools={[
@@ -52,7 +85,7 @@ const headings = [
         icon: import('@/assets/tools/siyuan.svg?raw')
       }
     ]}
-  />
+  /> -->
   <ToolSection
     class='mb-5'
     title='Gaming'
@@ -131,6 +164,12 @@ const headings = [
       }
     ]}
   />
+
+  {/* media */}
+  <h2 id='media'>Watching / Playing / Listening</h2>
+  <MediaSection class='mb-5' title='Galgame' items={galgameMedia} height={140} />
+  <MediaSection class='mb-5' title='Anime' items={animeMedia} height={140} reverse />
+  <MediaSection class='mb-5' title='Music' items={musicMedia} height={120} />
 
   {/* social-networks */}
   <h2 id='social-networks'>Social Networks</h2>
